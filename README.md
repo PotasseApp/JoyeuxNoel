@@ -12,4 +12,4 @@ Pour mettre le site en ligne avec GitHub Pages : Settings, Pages, puis choisir l
 
 Les boutons de don ouvrent la page de la Fondation de France.
 
-Relief du Cervin : swissALTI3D, © swisstopo. Cette mention doit rester en bas de la page.
+Relief du Cervin : swissALTI3D, © swisstopo. Sommets voisins : Mapzen, d'après EU-DEM (données Copernicus financées par l'Union européenne) et SRTM (U.S. Geological Survey). Ces mentions doivent rester en bas de la page.
