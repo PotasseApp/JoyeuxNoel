@@ -91,6 +91,7 @@ nav a{white-space:nowrap}@media(max-width:1000px){nav a:not(.btn){display:none}}
 #projets .an{margin-top:24px}
 #projets li{position:relative;padding-left:56px;font-size:clamp(20px,2vw,25px);line-height:1.4}
 #projets li svg{position:absolute;left:0;top:.28em;width:36px;height:auto;fill:var(--corde)}
+.lire{position:absolute;left:50%;bottom:clamp(16px,3vw,40px);transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px 0 18px;border:0;border-radius:24px;background:#2B2440;color:#fff;font:800 17px/1 Mulish,sans-serif;white-space:nowrap;cursor:pointer}.lire[hidden]{display:none}.montee video{cursor:pointer}
 .montee{margin-top:clamp(28px,4vw,56px);position:relative;line-height:0}.montee video{display:block;width:100%;height:auto;aspect-ratio:2;object-fit:cover;max-height:min(92svh,1100px);-webkit-mask:linear-gradient(#0000,#000 9%);mask:linear-gradient(#0000,#000 9%)}
 @media(max-width:860px){.montee video{height:84vw;aspect-ratio:auto;object-position:33% 50%}#projets li{padding-left:44px}#projets li svg{width:30px}}
 </style>
@@ -100,7 +101,7 @@ nav a{white-space:nowrap}@media(max-width:1000px){nav a:not(.btn){display:none}}
  <ul><li><svg viewBox="0 0 40 23.7" aria-hidden="true"><path d="M0.0 19.0L0.7 17.6L1.2 15.9L2.4 13.9L4.1 12.9L5.3 11.7L6.6 10.8L7.1 9.5L7.7 9.0L8.7 5.3L8.9 5.0L9.3 5.0L9.8 4.3L10.3 4.1L11.0 1.4L12.1 0.1L12.6 0.0L13.4 0.3L13.9 0.3L17.0 3.2L18.4 6.4L19.0 8.3L19.8 8.9L21.6 11.0L22.6 11.3L23.3 11.2L25.3 12.7L29.8 14.9L30.8 14.5L31.2 14.5L32.1 14.9L33.4 16.7L35.1 18.1L37.8 19.9L38.8 20.1L39.1 20.4L40.0 22.2V23.7H0z"/></svg>Le projet Encordés pour s’élever.</li>
  <li><svg viewBox="0 0 40 23.7" aria-hidden="true"><path d="M0.0 19.0L0.7 17.6L1.2 15.9L2.4 13.9L4.1 12.9L5.3 11.7L6.6 10.8L7.1 9.5L7.7 9.0L8.7 5.3L8.9 5.0L9.3 5.0L9.8 4.3L10.3 4.1L11.0 1.4L12.1 0.1L12.6 0.0L13.4 0.3L13.9 0.3L17.0 3.2L18.4 6.4L19.0 8.3L19.8 8.9L21.6 11.0L22.6 11.3L23.3 11.2L25.3 12.7L29.8 14.9L30.8 14.5L31.2 14.5L32.1 14.9L33.4 16.7L35.1 18.1L37.8 19.9L38.8 20.1L39.1 20.4L40.0 22.2V23.7H0z"/></svg>Le projet Vertige du <a href="https://sainte-bernadette.apprentis-auteuil.org/" target="_blank" rel="noopener">collège <span style="white-space:nowrap">Sainte-Bernadette</span></a> de la Fondation Apprentis d’Auteuil.</li></ul>
  <p class="an">En 2025, nous nous sommes engagés auprès de l’association <a href="https://www.mountainwilderness.fr/" target="_blank" rel="noopener">Mountain Wilderness</a> dans le chantier de démantèlement des installations obsolètes dans la vallée de la Clarée.</p></div>
- <div class="montee"><video id="montee" muted playsinline preload="metadata" poster="img/montee-pente.jpg" width="1920" height="960" aria-label="Hadrien Saiag ouvre la trace en ski de randonnée sur le flanc d’une montagne, face au Cervin, au soleil levant. Deux personnes le suivent."><source src="img/montee-pente.mp4" type="video/mp4"></video></div>
+ <div class="montee"><video id="montee" muted playsinline preload="metadata" poster="img/montee-ski.jpg" width="1920" height="960" aria-label="Hadrien Saiag ouvre la trace en ski de randonnée sur le flanc d’une montagne, face au Cervin, au soleil levant. Deux personnes le suivent."><source src="img/montee-ski.mp4" type="video/mp4"></video><button type="button" class="lire" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Lancer la montée</button></div>
 </section>
 
 <style>
@@ -208,7 +209,17 @@ let ww=0,hh=0;const mesure=new ResizeObserver(()=>{const b=garde.getBoundingClie
  if(debut&&!calme){garde.style.setProperty('--m',Math.round(H*.3));garde.classList.add('leve');tour=requestAnimationFrame(pas)}});mesure.observe(garde);
 
 /* La montée à ski ne s'arrête jamais : l'image de la fin est la même que celle de la 12e seconde, on y revient sans que cela se voie. Le film tourne seulement quand on le voit. */
-const film=$('#montee');film.addEventListener('ended',()=>{film.currentTime=12;film.play().catch(()=>{})});if(!calme){const o=new IntersectionObserver(e=>{for(const q of e)q.isIntersecting?film.play().catch(()=>{}):film.pause()},{threshold:.15});o.observe(film)}
+const film=$('#montee'),lire=$('.lire');let vu=false,stop=calme,avant=-1,fige=0;
+const joue=()=>{const q=film.play();if(q)q.then(()=>{lire.hidden=true},()=>{lire.hidden=!vu||!film.paused})};
+const relance=()=>{const t=film.currentTime;film.load();film.addEventListener('loadedmetadata',()=>{film.currentTime=t;joue()},{once:true})};
+film.addEventListener('ended',()=>{film.currentTime=12;joue()});
+film.addEventListener('playing',()=>{lire.hidden=true});
+new IntersectionObserver(e=>{for(const q of e){vu=q.isIntersecting;if(!vu)film.pause();else if(stop)lire.hidden=false;else joue()}},{threshold:.15}).observe(film);
+/* un toucher arrête ou relance la montée ; le bouton n'apparaît que si le téléphone bloque la lecture */
+const touche=()=>{if(film.paused){stop=false;joue()}else{stop=true;film.pause();lire.hidden=false}};film.addEventListener('click',touche);lire.addEventListener('click',touche);
+for(const n of['visibilitychange','pageshow','focus'])(n==='visibilitychange'?document:window).addEventListener(n,()=>{if(!document.hidden&&vu&&!stop)joue()});
+/* si l'image reste figée plus de six secondes, on recharge le film et on reprend au même endroit */
+setInterval(()=>{if(!vu||stop||document.hidden){fige=0;return}if(film.currentTime===avant)fige++;else fige=0;avant=film.currentTime;if(film.error||fige>=3){fige=0;film.paused&&!film.error?joue():relance()}},2000);
 addEventListener('scroll',()=>{$('.bas').classList.toggle('la',scrollY>innerHeight*.7&&$('#don').getBoundingClientRect().top>innerHeight*.6)},{passive:true});
 }
 </script>
